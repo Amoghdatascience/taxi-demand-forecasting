@@ -1,2 +1,6 @@
 
 data/.fuse_hidden*
+
+.venv/
+__pycache__/
+.pytest_cache/

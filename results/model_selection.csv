@@ -1,0 +1,9 @@
+candidate,objective,log_target,use_weather,best_iteration,val_mae
+poisson,poisson,False,False,3657,14.601850750543646
+tweedie,tweedie,False,False,3020,14.711614086830329
+l1_raw,l1,False,False,3973,14.836394194087505
+l2_log,regression,True,False,3102,14.962006967552359
+poisson,poisson,False,True,1757,15.386278424131369
+tweedie,tweedie,False,True,1687,15.457635662205321
+l1_raw,l1,False,True,3644,15.560329045774045
+l2_log,regression,True,True,2857,15.869537148298875

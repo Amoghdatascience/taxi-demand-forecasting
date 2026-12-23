@@ -1,0 +1,43 @@
+{
+  "test_mae": 14.133298548477955,
+  "test_mae_integer_output": 14.119729832572299,
+  "test_rmse": 25.922732869675396,
+  "test_wape": 0.09108358099889982,
+  "baselines_mae": {
+    "last_hour": 32.85285388127854,
+    "same_hour_yesterday": 35.47958523592085,
+    "same_hour_last_week": 24.27787290715373,
+    "same_hour_mean_4_weeks": 18.856768455098933
+  },
+  "interval_80": {
+    "raw_coverage": 0.7202815829528159,
+    "raw_mean_width": 38.35391153138476,
+    "calibrated_coverage": 0.8126522070015221,
+    "calibrated_mean_width": 44.8181456250788
+  },
+  "share_of_error_top10_zones": 0.32947877759261246,
+  "reference": {
+    "original_notebook_mlp_test_mae": 14.882,
+    "original_readme_ensemble_mae": 14.63
+  },
+  "improvement_vs_original_notebook": 0.050309195774898896,
+  "improvement_vs_readme_claim": 0.03395088527150003,
+  "best_baseline": "same_hour_mean_4_weeks",
+  "selected_model": {
+    "candidate": "poisson",
+    "objective": "poisson",
+    "log_target": false,
+    "use_weather": false,
+    "best_iteration": 3657,
+    "val_mae": 14.601850750543646,
+    "final_rounds": 4660
+  },
+  "conformal_q_hat": 0.08247438745019237,
+  "coverage_by_volume": {
+    "quiet zones": 0.866,
+    "medium zones": 0.7943,
+    "busy zones": 0.7754
+  },
+  "quick_run": false,
+  "runtime_seconds": 743.2
+}

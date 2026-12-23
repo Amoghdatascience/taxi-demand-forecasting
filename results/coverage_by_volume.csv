@@ -1,0 +1,4 @@
+zone,coverage_80,mae,mean_actual
+quiet zones,0.866,2.5852,11.0268
+medium zones,0.7943,13.2152,124.7005
+busy zones,0.7754,27.0806,335.784

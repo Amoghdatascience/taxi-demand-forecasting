@@ -1,5 +1,66 @@
 # Taxi-Demand-Forecasting-System
 
+## Improved model: one global LightGBM with calibrated intervals
+
+This version adds a reproducible forecasting package (`forecast/`) on top of the original datathon notebooks:
+one LightGBM model for all 73 zones, 80% prediction intervals that are calibrated to actually cover 80%,
+and an error analysis of where the forecasts miss.
+
+### Results on the June 2017 test set (720 hours × 73 zones)
+
+| Model | Test MAE |
+|---|---|
+| **Global LightGBM (Poisson objective)** | **14.13** |
+| Original README claim (voting ensemble) | 14.63 |
+| Original notebook as committed (runs the MLP) | 14.88 |
+| Baseline: same hour, mean of last 4 weeks | 18.86 |
+| Baseline: same hour last week | 24.28 |
+| Baseline: last hour | 32.85 |
+
+- **5.0% lower error** than the committed notebook and **3.4% lower** than the README's ensemble figure. Forecasts rounded to whole trips, as the task requires, score 14.12.
+- **Beats the best baseline in 69 of 73 zones** (median improvement 20%).
+- **80% prediction interval:** raw quantile models cover 72.0% of actual values. After conformal calibration on May they cover **81.3%**, with a mean width of 44.8 trips.
+
+![Next-hour forecast with calibrated 80% interval, busiest zone](results/figures/interval_busiest_zone.png)
+
+### Where the model misses
+
+![Test MAE by zone versus baseline](results/figures/mae_by_zone.png)
+![Test MAE by hour, weekday versus weekend](results/figures/mae_by_hour.png)
+
+- **Busy zones carry the error:** the 10 busiest zones account for 33% of all absolute error. Relative error (WAPE) in those zones is only 7–10%.
+- **Weekends are harder:** MAE is 15.08 on weekends against 13.79 on weekdays. Error peaks at weekend noon (24.1); on weekdays the worst hour is 22:00 (20.4).
+- **The largest misses are one-off spikes:** zone 31 at midnight on 29 and 30 June (705 trips actual against 250 forecast) and Saturday 17 June, the worst day (MAE 18.7). Lag features cannot see events coming.
+- **Interval coverage depends on volume:** 86.6% in quiet zones, 79.4% in medium zones and 77.5% in busy zones. One global calibration gives the right overall coverage, but busy zones get slightly too narrow a band.
+- **Weather hurts:** adding daily weather increased validation error for every objective, which agrees with the original EDA.
+
+Full tables are in [`results/`](results/): `metrics.json`, `error_by_zone.csv`, `error_by_hour.csv`, `error_by_day.csv`, `coverage_by_volume.csv`, `worst_errors.csv` and `model_selection.csv`.
+
+### Method
+
+- **Features** (`forecast/features.py`): lags for the last 24 hours, the same hour 2–7, 14, 21 and 28 days back, and the hours around yesterday and last week. Plus same-hour means over 7 days and 4 weeks, rolling means and standard deviations (3 hours to 30 days), momentum against yesterday, hour, weekday, peak hour, US holidays, and zone as a categorical feature. One function builds features for both training and forecasting; tests confirm both paths give identical values and that nothing from the target hour or later is used.
+- **Model selection:** l1, log-target l2, Poisson and Tweedie objectives, each with and without weather, were trained on January–April and early-stopped on May. The test month was never used for any choice. Poisson without weather won (validation MAE 14.60), and the final model was refit on January–May.
+- **Intervals** (`forecast/model.py`): LightGBM 10th and 90th percentile models trained on January–April, then normalised conformalized quantile regression (CQR) on May.
+- **Safe data loading:** the competition's `.pkl.gz` files are read with an unpickler that accepts only NumPy arrays, because a normal `pickle.load` can execute code.
+
+### Issues found in the original notebooks
+
+- The README reports the voting ensemble (14.63), but `Ensemble Model.ipynb` sets `self.model = self.mlp`, so its recorded test result (14.88) comes from the MLP alone.
+- `TimeSeriesSplit` runs on rows stacked zone by zone, so the cross-validation folds cover only the last zones rather than later time periods. That is why the fold MAEs range from 7.8 to 27.0.
+- The hard-coded high-traffic zone list was chosen using May, which is also the validation month.
+
+### Run it
+
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest -q          # 9 tests, about 2 s
+.venv/bin/python -m forecast.run       # about 12 min on a laptop; --quick for a 1-minute smoke run
+```
+
+---
+
+## Original datathon solution
+
 A machine learning based forecasting system for predicting taxi demand in a city.
 
 Winning solution of [The HerWILL Datathon 2022](https://www.kaggle.com/competitions/herwill-datathon-2022) hosted on by [HerWILL](https://herwill.org/).
